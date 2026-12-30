@@ -1,0 +1,73 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "qiskit-add-swap"
+version = "0.1.0"
+description = "Qiskit plugin for qubit-routing"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "qiskit>=2.2",
+    "rustworkx"  # Decided by qiskit
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering",
+]
+authors = [
+    {name = "Mayank Goel"},
+    {name = "Maaz Khan"},
+    {name = "Subhadip Mitra"},
+]
+
+[project.urls]
+Repository = "https://github.com/mitra-subhadip/qiskit-add-swap"
+Issues = "https://github.com/mitra-subhadip/qiskit-add-swap/issues"
+
+[dependency-groups]
+lint = ["ruff"]
+test = ["pytest"]
+dev = [
+    {include-group = "test"},
+    {include-group = "lint"}
+]
+
+[project.entry-points."qiskit.transpiler.layout"]
+add_swap = "qiskit_add_swap.plugins:AddSwapLayoutPlugin"
+
+[project.entry-points."qiskit.transpiler.routing"]
+add_swap = "qiskit_add_swap.plugins:AddSwapRoutingPlugin"
+
+[tool.maturin]
+python-source = "python"
+module-name = "qiskit_add_swap._core"
+features = ["python"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM", "PIE", "RET", "RUF", "N", "D"]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"bench/*" = ["D103"]

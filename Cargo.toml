@@ -1,0 +1,22 @@
+[package]
+name = "qiskit-add-swap"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Commutation-aware beam-search SWAP router for Qiskit"
+
+[lib]
+name = "add_swap"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rayon = "1.12"
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py311"], optional = true }
+
+[features]
+python = ["dep:pyo3"]
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

@@ -1,0 +1,8 @@
+/target
+__pycache__/
+*.so
+*.egg-info/
+.pytest_cache/
+bench/
+.vscode/
+uv.lock
