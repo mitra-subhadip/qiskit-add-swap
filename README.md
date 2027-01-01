@@ -2,8 +2,8 @@
 
 ![Python Version](https://img.shields.io/badge/python-3.11+-blue)
 ![Rust Version](https://img.shields.io/badge/rust-1.85+-orange)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.49906-b31b1b.svg)](https://arxiv.org/abs/2612.49906)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-<!-- TODO: add the paper badge once the arxiv is out. -->
 
 `qiskit-add-swap` is a Qiskit plugin for SWAP router and layout search, written in Rust with a Python binding. Compared to other routers, it takes into account physical coupler error on a QPU, which gate (or blocks of gates) commute and recursively solving the qubit-routing problem.
 
@@ -88,8 +88,19 @@ The list of existing issues can be found [here](https://github.com/mitra-subhadi
 Currently we do not accept PR contributions to `qiskit-add-swap`.
 
 ## Citing qiskit-add-swap
-If you use `qiskit-add-swap` in your research, please cite our paper (link to be added).
-<!-- TODO: add the paper link and a BibTeX entry here. -->
+If you use `qiskit-add-swap` in your research, please cite our paper, [Look before you SWAP](https://arxiv.org/abs/2612.49906).
+
+```bibtex
+@misc{goel2026look,
+  title         = {Look before you SWAP},
+  author        = {Goel, Mayank and Khan, Maaz and Mitra, Subhadip},
+  year          = {2026},
+  eprint        = {2612.49906},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2612.49906}
+}
+```
 
 ## License
 `qiskit-add-swap` is developed by Mayank Goel, Maaz Khan and Subhadip Mitra, and released under the [MIT License](LICENSE).
