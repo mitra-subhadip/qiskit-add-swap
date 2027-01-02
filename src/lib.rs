@@ -1,8 +1,8 @@
 //! A SWAP router for quantum circuits.
 //!
-//! The pieces, in the order you would use them: a [`Device`] describes the QPU coupling graph,
-//! [`Circuit`] is the Quantum circuit DAG, [`route`] decides where the SWAPs go, and
-//! [`schedule()`] turns that answer back into a full list of the original operations.
+//! The pieces, in the order you would use them: a [Device] describes the QPU coupling graph,
+//! [Circuit] is the Quantum circuit DAG, [route] decides where the SWAPs go, and
+//! [schedule()] turns that answer back into a full list of the original operations.
 
 mod circuit;
 mod device;

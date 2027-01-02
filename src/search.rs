@@ -49,7 +49,7 @@ impl Rng {
         mix(self.0)
     }
 
-    /// Uniform in `[0, 1)`.
+    /// Uniform in [0, 1).
     pub(crate) fn uniform(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
     }
@@ -89,7 +89,7 @@ pub(crate) struct Pass<'a> {
     unit: Vec<u32>,
     qubits: Vec<[u32; 2]>,
     gates: Vec<f64>,
-    /// Layers still to come from each position onwards (see `Circuit::tails`).
+    /// Layers still to come from each position onwards (see Circuit::tails).
     tail: Vec<f64>,
     /// How many dependencies each position is waiting on at the start.
     need: Vec<u32>,
@@ -103,19 +103,19 @@ pub(crate) struct Pass<'a> {
     /// has, the more a good final edge is worth.
     meet: Vec<RoutingCost>,
     meet_of: Vec<usize>,
-    /// What [`Pass::starts`] works from. For each of a unit's two qubits: the
+    /// What [Pass::starts] works from. For each of a unit's two qubits: the
     /// previous unit on that qubit and the partner it met there, but only if
     /// that was the partner's very last unit.
     before: Vec<[Option<(u32, u32)>; 2]>,
     /// The device's edges in a fixed order, and for each qubit its neighbours
-    /// with the index of the connecting edge in `edges`.
+    /// with the index of the connecting edge in edges.
     edges: Vec<(u32, u32)>,
     incident: Vec<Vec<(u32, u32)>>,
     /// Whether the unit at each position can run as a BRIDGE.
     bridge: Vec<bool>,
 }
 
-/// Bookkeeping for `Config::merge`. It remembers the last thing that happened
+/// Bookkeeping for Config::merge. It remembers the last thing that happened
 /// on each edge, so we can tell when a SWAP and a unit will end up in the same
 /// two-qubit block.
 ///
@@ -132,7 +132,7 @@ pub(crate) struct Tails {
     merge: bool,
 }
 
-// An entry of `Tails::last` is one of these two, or a unit's number plus one.
+// An entry of Tails::last is one of these two, or a unit's number plus one.
 const NOTHING: u32 = 0;
 const SWAPPED: u32 = u32::MAX;
 
@@ -152,8 +152,8 @@ impl Tails {
         if gates >= 3.0 { 3.0 } else { 2.0 }
     }
 
-    /// The unit a SWAP on `p` and `q` would merge with, if any. `followed(u)`
-    /// must say whether anything that depends on unit `u` has already run.
+    /// The unit a SWAP on p and q would merge with, if any. followed(u)
+    /// must say whether anything that depends on unit u has already run.
     pub(crate) fn before_swap(
         &self,
         device: &Device,
@@ -168,7 +168,7 @@ impl Tails {
         (unit != NOTHING && unit != SWAPPED && !followed(unit - 1)).then(|| unit - 1)
     }
 
-    /// Records a SWAP on `p` and `q`. Returns the unit it merged with, if any.
+    /// Records a SWAP on p and q. Returns the unit it merged with, if any.
     pub(crate) fn swap(
         &mut self,
         device: &Device,
@@ -184,7 +184,7 @@ impl Tails {
         before
     }
 
-    /// Records unit `unit` running on `p` and `q`. Returns true if it merged
+    /// Records the unit running on p and q. Returns true if it merged
     /// with a SWAP made just before it.
     pub(crate) fn unit(&mut self, device: &Device, unit: u32, p: u32, q: u32) -> bool {
         if !self.merge {
@@ -208,7 +208,7 @@ impl Tails {
         swapped
     }
 
-    /// Forgets everything on the edges around `qubits`. Called when what sat
+    /// Forgets everything on the edges around qubits. Called when what sat
     /// there has moved away.
     pub(crate) fn clear<const N: usize>(&mut self, device: &Device, qubits: [u32; N]) {
         if self.merge {
@@ -283,7 +283,7 @@ impl Window {
 }
 
 /// One pending unit from one branch's point of view: where its two qubits will
-/// set out from (see [`Pass::starts`]), how much it counts in the local score,
+/// set out from (see [Pass::starts]), how much it counts in the local score,
 /// and what bringing them together costs right now.
 struct Term {
     pos: u32,
@@ -292,18 +292,18 @@ struct Term {
     now: f64,
 }
 
-/// Working buffers for [`Pass::candidates`], reused from branch to branch to
+/// Working buffers for [Pass::candidates], reused from branch to branch to
 /// avoid allocating.
 #[derive(Default)]
 struct Scratch {
-    /// The pending units the branch sees (see [`Pass::view`]).
+    /// The pending units the branch sees (see [Pass::view]).
     terms: Vec<Term>,
     /// The candidate moves with their scores. Only the best few are sorted to
     /// the front.
     ranked: Vec<(f64, Move)>,
     /// Marks the physical qubits that ready units sit on.
     near: Vec<bool>,
-    /// One entry per edge. `None` means a SWAP there is not worth trying.
+    /// One entry per edge. None means a SWAP there is not worth trying.
     /// Otherwise it is how much that SWAP would change the total distance of
     /// the pending units.
     change: Vec<Option<f64>>,
@@ -339,7 +339,7 @@ struct Branch {
     /// SWAPs since a unit last ran.
     idle: usize,
     /// The edge swapped last. Swapping it again straight away would only undo
-    /// the move, so the branch may not (but see `Config::swap_back`).
+    /// the move, so the branch may not (but see Config::swap_back).
     last_swap: Option<(u32, u32)>,
     /// Whether a unit has run since the last SWAP.
     ran_since_swap: bool,
@@ -369,7 +369,7 @@ impl Branch {
             node = segment.parent.as_deref();
         }
         let steps: Vec<Step> = chunks.into_iter().rev().flatten().copied().collect();
-        // With `merge`, a unit that merged with a later SWAP was written out a
+        // With merge, a unit that merged with a later SWAP was written out a
         // second time, just before that SWAP. Keep only the last copy of each
         // unit.
         let mut seen = HashSet::new();
@@ -383,7 +383,7 @@ impl Branch {
     }
 }
 
-/// The mixing step of SplitMix64. It scrambles `x` into a well-spread 64-bit
+/// The mixing step of SplitMix64. It scrambles x into a well-spread 64-bit
 /// value.
 fn mix(mut x: u64) -> u64 {
     x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -391,14 +391,14 @@ fn mix(mut x: u64) -> u64 {
     x ^ (x >> 31)
 }
 
-/// The part of a branch's key that says logical qubit `logical` is on physical
-/// qubit `physical`. Parts are combined with XOR, so XORing one in a second
-/// time takes it out again.
+/// The part of a branch's key that says a logical qubit is on a physical
+/// qubit. Parts are combined with XOR, so XORing one in a second time takes
+/// it out again.
 fn placed(logical: u32, physical: u32) -> u64 {
     mix(u64::from(logical) << 32 | u64::from(physical))
 }
 
-/// The part of a branch's key that says the unit at `pos` is done.
+/// The part of a branch's key that says the unit at pos is done.
 fn finished(pos: u32) -> u64 {
     mix(1 << 63 | u64::from(pos))
 }
@@ -413,8 +413,8 @@ fn key_of(b: &Branch, size: usize) -> u64 {
     layout.chain(done).fold(0, |key, part| key ^ part)
 }
 
-/// The layers it takes to bring together two qubits `hops` apart, if both move
-/// towards each other at once.
+/// The layers it takes to bring together two qubits the given number of hops
+/// apart, if both move towards each other at once.
 fn meet_layers(hops: u32) -> f64 {
     SWAP_LAYERS * f64::from(hops / 2)
 }
@@ -454,9 +454,9 @@ impl<'a> Pass<'a> {
                 Some(k) => config.lookahead_weight * config.lookahead_decay.powi(k as i32),
             })
             .collect();
-        // Fill in `before`. When a unit is the last one for one of its qubits
-        // but not for the other, the other qubit is the one that carries on,
-        // and its next trip starts from beside the partner it has just left.
+        // Fill in the before field. When a unit is the last one for one of its
+        // qubits but not for the other, the other qubit is the one that carries
+        // on, and its next trip starts from beside the partner it has just left.
         let mut ahead = vec![0u32; circuit.num_qubits];
         for unit in &circuit.units {
             for x in unit.qubits {
@@ -540,10 +540,10 @@ impl<'a> Pass<'a> {
         self
     }
 
-    /// Runs the search from `layout`, where `layout[i]` is the physical qubit
-    /// of logical qubit `i`. The beam keeps `width` branches, and each tries
-    /// `children` moves per round. With `noise`, every move's local score gets
-    /// a random bump of up to `config.noise`.
+    /// Runs the search from layout, which gives the physical qubit of each
+    /// logical qubit. The beam keeps width branches, and each tries children
+    /// moves per round. With noise, every move's local score gets a random
+    /// bump of up to config.noise.
     pub(crate) fn run(
         &self,
         layout: &[u32],
@@ -635,7 +635,7 @@ impl<'a> Pass<'a> {
         }
     }
 
-    /// Picks the survivors of a round: the best `width` branches, leaving out
+    /// Picks the survivors of a round: the best width branches, leaving out
     /// copies of a state already kept and anything too far behind the leader.
     fn select(&self, pool: Vec<Branch>, width: usize) -> Vec<Branch> {
         let mut order: Vec<usize> = (0..pool.len()).collect();
@@ -663,16 +663,16 @@ impl<'a> Pass<'a> {
             .expect("kept once")
     }
 
-    /// The shared window starting at position `c0`.
+    /// The shared window starting at position c0.
     fn window_at(&self, c0: usize) -> Window {
         let range = c0..self.unit.len().min(c0 + self.window.len());
         let weight = self.window[..range.len()].to_vec();
         Window { range, weight }
     }
 
-    /// Where the two qubits of the unit at `pos` should be assumed to set out
+    /// Where the two qubits of the unit at pos should be assumed to set out
     /// from. For each qubit this is its current place and, sometimes, a second
-    /// option (`EMPTY` when there is none).
+    /// option (EMPTY when there is none).
     ///
     /// The second option is for a qubit that visits many partners one after
     /// another, like the target qubit in Bernstein-Vazirani. By the time it
@@ -680,7 +680,7 @@ impl<'a> Pass<'a> {
     /// where it is today. If we measured all its future trips from its current
     /// place, their sum would pull it towards the middle of all its partners,
     /// which helps none of them. So while the previous unit on a qubit is still
-    /// pending (and is of the kind recorded in `before`), the trip may also
+    /// pending (and is of the kind recorded in before), the trip may also
     /// start from that previous partner's place.
     fn starts(&self, b: &Branch, pos: u32) -> [[u32; 2]; 2] {
         let i = pos as usize;
@@ -695,8 +695,8 @@ impl<'a> Pass<'a> {
     }
 
     /// The cheapest way for a unit's qubits to meet, over every combination of
-    /// the starting places in `starts`. `at` remaps physical qubits first, so
-    /// the caller can ask what the answer would be after a SWAP.
+    /// the starting places in starts. The at function remaps physical qubits
+    /// first, so the caller can ask what the answer would be after a SWAP.
     fn chained(&self, pos: u32, starts: &[[u32; 2]; 2], at: impl Fn(u32) -> u32) -> f64 {
         let costs = &self.meet[self.meet_of[pos as usize]];
         let meet = |p: u32, q: u32| match (at(p), at(q)) {
@@ -717,13 +717,13 @@ impl<'a> Pass<'a> {
         best
     }
 
-    /// The position of the unit a SWAP on `p` and `q` would merge with.
+    /// The position of the unit a SWAP on p and q would merge with.
     fn merges(&self, b: &Branch, p: u32, q: u32) -> Option<u32> {
         b.tails
             .before_swap(self.device, p, q, |pos| self.followed(&b.done, pos))
     }
 
-    /// True if something that depends on the unit at `pos` has already run.
+    /// True if something that depends on the unit at pos has already run.
     fn followed(&self, done: &Shared<bool>, pos: u32) -> bool {
         self.release[pos as usize]
             .iter()
@@ -785,7 +785,7 @@ impl<'a> Pass<'a> {
         self.complete(b, pos);
     }
 
-    /// Runs the unit at `pos` as a BRIDGE through `m`: four CX by way of the
+    /// Runs the unit at pos as a BRIDGE through m: four CX by way of the
     /// middle qubit, with every qubit staying where it is.
     fn bridge(&self, b: &mut Branch, pos: u32, m: u32) {
         let (p, q) = self.physical(b, pos);
@@ -798,7 +798,7 @@ impl<'a> Pass<'a> {
         self.complete(b, pos);
     }
 
-    /// Marks the unit at `pos` as done and makes ready any unit that was only
+    /// Marks the unit at pos as done and makes ready any unit that was only
     /// waiting for it.
     fn complete(&self, b: &mut Branch, pos: u32) {
         let i = pos as usize;
@@ -839,7 +839,7 @@ impl<'a> Pass<'a> {
         b.idle += 1;
         self.occupy(b, p, q, SWAP_LAYERS - saved);
         // A unit this SWAP merges with is written out again here, next to the
-        // SWAP. `into_steps` drops the earlier copy.
+        // SWAP. into_steps drops the earlier copy.
         b.steps
             .extend(merged.map(|pos| Step::Unit(self.unit[pos as usize])));
         b.steps.push(Step::Swap(p, q));
@@ -854,7 +854,7 @@ impl<'a> Pass<'a> {
         b.depth = b.depth.max(end);
     }
 
-    /// Makes `step` on `b` and returns the branch that results. If `known` is
+    /// Makes step on b and returns the branch that results. If known is
     /// given (the parent's terms from before the move), the child also gets its
     /// global score.
     fn child(&self, mut b: Branch, step: Move, window: &Window, known: Option<&[Term]>) -> Branch {
@@ -902,12 +902,12 @@ impl<'a> Pass<'a> {
         })
     }
 
-    /// The estimated cost still ahead of branch `b`, used to compare branches.
-    /// It looks at the shared window only, and units `b` has finished add
+    /// The estimated cost still ahead of branch b, used to compare branches.
+    /// It looks at the shared window only, and units b has finished add
     /// nothing.
     ///
-    /// `terms` need not be `b`'s own. They can be its parent's, from before the
-    /// SWAP `swapped` (`None` if no SWAP was made). One move changes the
+    /// terms need not be b's own. They can be its parent's, from before the
+    /// SWAP swapped (None if no SWAP was made). One move changes the
     /// distance of very few units, so we reuse the parent's numbers and
     /// recompute only the units the move touched.
     fn heuristic(
@@ -938,7 +938,7 @@ impl<'a> Pass<'a> {
         }
     }
 
-    /// True if a term worked out for the parent is still right for `b`: the
+    /// True if a term worked out for the parent is still right for b: the
     /// SWAP did not touch any of the unit's starting places, and no unit it was
     /// going to walk on from has run in the meantime.
     fn stands(&self, b: &Branch, term: &Term, swapped: Option<(u32, u32)>) -> bool {
@@ -953,8 +953,8 @@ impl<'a> Pass<'a> {
             && (walked_q == EMPTY || still(walked_q) && pending(1))
     }
 
-    /// Lists the moves branch `b` could make and scores each one, leaving the
-    /// best `count` at the front of `scratch.ranked`. Returns false if there is
+    /// Lists the moves branch b could make and scores each one, leaving the
+    /// best count at the front of scratch.ranked. Returns false if there is
     /// nothing to try.
     ///
     /// A SWAP is considered on any edge that touches a qubit of a ready unit,
@@ -966,7 +966,7 @@ impl<'a> Pass<'a> {
     /// moves. So its score is its price, less the distance the finished unit no
     /// longer has to cover, plus a correction for later units that were
     /// counting on one of its qubits having walked over to the other (see
-    /// [`Pass::starts`]). When a SWAP and a BRIDGE tie, the SWAP wins.
+    /// [Pass::starts]). When a SWAP and a BRIDGE tie, the SWAP wins.
     fn candidates(
         &self,
         b: &Branch,
@@ -1062,7 +1062,7 @@ impl<'a> Pass<'a> {
                 Move::Bridge(pos, m),
             ));
         }
-        // A partial selection sort: only the first `count` need to be in order.
+        // A partial selection sort: only the first count need to be in order.
         // Rotating (and not swapping) keeps ties in their original order, as a
         // stable sort would.
         for k in 0..count.min(ranked.len()) {
@@ -1074,9 +1074,9 @@ impl<'a> Pass<'a> {
     }
 
     /// Decides which edges are worth a SWAP for this branch and marks them in
-    /// `tried` (one entry per edge). An edge qualifies if it touches a qubit of
+    /// tried (one entry per edge). An edge qualifies if it touches a qubit of
     /// a ready unit, or if a SWAP there would merge with a unit. The edge of
-    /// the previous SWAP is left out. `near` is scratch space.
+    /// the previous SWAP is left out. The near buffer is scratch space.
     fn tried(&self, b: &Branch, near: &mut Vec<bool>, tried: &mut Vec<Option<f64>>) {
         near.clear();
         near.resize(self.device.num_qubits(), false);
@@ -1093,7 +1093,7 @@ impl<'a> Pass<'a> {
         }));
     }
 
-    /// Fills `terms` with the pending units that matter to this branch: first
+    /// Fills terms with the pending units that matter to this branch: first
     /// those inside the window, then any ready units beyond it. A ready unit
     /// always gets full weight. The others get the window's weight for their
     /// position.
@@ -1121,7 +1121,7 @@ impl<'a> Pass<'a> {
     }
 
     /// Works out, for every candidate SWAP at once, how much it would change
-    /// the total distance of the pending units, and adds that to `change`.
+    /// the total distance of the pending units, and adds that to change.
     ///
     /// Going SWAP by SWAP would mean measuring every unit again for every SWAP.
     /// But a SWAP only matters to units with a qubit on one of its two ends. So
@@ -1174,7 +1174,7 @@ impl<'a> Pass<'a> {
         }
     }
 
-    /// What [`Pass::depth_estimate`] would say after a SWAP on `p` and `q`,
+    /// What [Pass::depth_estimate] would say after a SWAP on p and q,
     /// without making the SWAP.
     fn depth_after_swap(&self, b: &Branch, view: &[u32], p: u32, q: u32) -> f64 {
         let moved = |x: u32| {

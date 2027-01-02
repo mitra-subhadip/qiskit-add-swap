@@ -38,10 +38,9 @@ pub struct Circuit {
 }
 
 impl Circuit {
-    /// `op_preds[i]` lists the earlier operations that operation `i` must come
-    /// after. `op_unit[i]` is the unit operation `i` belongs to, or `None` for
-    /// an operation outside any unit (a single-qubit gate or a measurement,
-    /// say).
+    /// For each operation, op_preds lists the earlier operations it must come
+    /// after, and op_unit gives the unit it belongs to, or None for an
+    /// operation outside any unit (a single-qubit gate or a measurement, say).
     ///
     /// The caller decides what "must come after" means. Leaving out
     /// dependencies between gates that commute is what gives the router its
@@ -117,7 +116,7 @@ impl Circuit {
     /// A slice of the circuit that can be routed by itself. Dependencies on
     /// units before the slice are dropped, on the assumption that those have
     /// already run. The slice has no operation list, so it cannot be passed to
-    /// `schedule`.
+    /// schedule.
     pub(crate) fn part(&self, range: Range<usize>) -> Circuit {
         let inside = |list: &Vec<u32>| -> Vec<u32> {
             list.iter()
@@ -136,7 +135,7 @@ impl Circuit {
     }
 
     /// The earliest layer each unit could run in, going by dependencies alone.
-    /// Pass `forward = false` for the circuit run backwards.
+    /// Pass forward = false for the circuit run backwards.
     pub(crate) fn layers(&self, forward: bool) -> Vec<u32> {
         self.chain(!forward, |_| 1.0)
             .into_iter()
@@ -146,14 +145,14 @@ impl Circuit {
 
     /// How many two-qubit layers are still to come once a unit starts, counting
     /// the unit itself. This is the longest chain of units that depend on it,
-    /// so the circuit cannot finish any sooner. Pass `forward = false` for the
+    /// so the circuit cannot finish any sooner. Pass forward = false for the
     /// circuit run backwards.
     pub(crate) fn tails(&self, forward: bool) -> Vec<f64> {
         self.chain(forward, |u| f64::from(self.units[u].gates))
     }
 
     /// The heaviest dependency chain through each unit, looking either towards
-    /// the end of the circuit (`along_succs`) or towards the start.
+    /// the end of the circuit (along_succs) or towards the start.
     fn chain(&self, along_succs: bool, weight: impl Fn(usize) -> f64) -> Vec<f64> {
         let links = if along_succs {
             &self.succs

@@ -1,4 +1,4 @@
-//! Python bindings: the `qiskit_add_swap._core` module.
+//! Python bindings: the qiskit_add_swap._core module.
 
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
@@ -15,17 +15,17 @@ mod _core {
     use super::*;
     use crate::{Emit, Routing};
 
-    /// A routed instruction: `("op", index, 0)`, `("swap", p, q)` or
-    /// `("bridge", index, middle)`.
+    /// A routed instruction: ("op", index, 0), ("swap", p, q) or
+    /// ("bridge", index, middle).
     type PyStep = (&'static str, u32, u32);
 
-    /// The crate's `Device`.
+    /// The crate's Device.
     #[pyclass(frozen)]
     struct Device(crate::Device);
 
     #[pymethods]
     impl Device {
-        /// `edges` are `(p, q, error)`. Direction does not matter.
+        /// edges are (p, q, error). Direction does not matter.
         #[new]
         fn new(num_qubits: usize, edges: Vec<(u32, u32, f64)>) -> PyResult<Self> {
             Ok(Self(crate::Device::new(num_qubits, &edges)?))
@@ -44,15 +44,15 @@ mod _core {
         }
     }
 
-    /// The crate's `Circuit`.
+    /// The crate's Circuit.
     #[pyclass(frozen)]
     struct Circuit(crate::Circuit);
 
     #[pymethods]
     impl Circuit {
-        /// `units` are `(qubit, qubit, number of two-qubit gates, bridgeable)`.
-        /// `op_preds[i]` lists the earlier operations that operation `i` must
-        /// follow, and `op_unit[i]` is the unit it belongs to, if any.
+        /// units are (qubit, qubit, number of two-qubit gates, bridgeable).
+        /// For each operation, op_preds lists the earlier operations it must
+        /// follow, and op_unit gives the unit it belongs to, if any.
         #[new]
         fn new(
             num_qubits: usize,
@@ -74,13 +74,13 @@ mod _core {
         }
     }
 
-    /// The crate's `Config`.
+    /// The crate's Config.
     #[pyclass(frozen)]
     struct Config(crate::Config);
 
     #[pymethods]
     impl Config {
-        /// Takes any field of [`crate::Config`] as a keyword. `None` leaves the
+        /// Takes any field of [crate::Config] as a keyword. None leaves the
         /// default in place, so Python callers can pass their own optional
         /// arguments straight through.
         #[new]
@@ -118,8 +118,8 @@ mod _core {
         )
     }
 
-    /// All routing attempts from `layout`, best first. Give `trials` to run
-    /// only the attempts with those numbers (see `attempts_in` in the crate).
+    /// All routing attempts from layout, best first. Give trials to run
+    /// only the attempts with those numbers (see attempts_in in the crate).
     #[pyfunction]
     #[pyo3(signature = (device, circuit, layout, config, trials=None))]
     fn attempts(
@@ -139,15 +139,15 @@ mod _core {
     }
 
     /// The attempts worth running on the error-free copy of a device, because
-    /// the noisy device does not make them already (see `fresh_on_uniform` in
+    /// the noisy device does not make them already (see fresh_on_uniform in
     /// the crate).
     #[pyfunction]
     fn fresh_on_uniform(config: &Config) -> Vec<usize> {
         crate::fresh_on_uniform(&config.0)
     }
 
-    /// Routes the two halves of the circuit separately (see `halved` in the
-    /// crate). `None` if the circuit was not cut.
+    /// Routes the two halves of the circuit separately (see halved in the
+    /// crate). None if the circuit was not cut.
     #[pyfunction]
     fn halved(
         py: Python<'_>,
@@ -165,7 +165,7 @@ mod _core {
     /// depth.
     type PyRefined = (Vec<u32>, Vec<PyStep>, f64, f64);
 
-    /// Runs the layout searches (see `refine_layout` in the crate). For each
+    /// Runs the layout searches (see refine_layout in the crate). For each
     /// one it returns the best layout found and, when an anchor is given, a
     /// second answer chosen from the placements only.
     #[pyfunction]
@@ -190,7 +190,7 @@ mod _core {
         Ok(settled.into_iter().map(both).collect())
     }
 
-    /// The routed instructions in order (see `PyStep`).
+    /// The routed instructions in order (see PyStep).
     fn emit(circuit: &crate::Circuit, routing: &Routing) -> Vec<PyStep> {
         crate::schedule(circuit, &routing.steps)
             .into_iter()

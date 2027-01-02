@@ -27,8 +27,8 @@ fn clamp(error: f64) -> f64 {
 pub struct Device {
     n: usize,
     neighbours: Vec<Vec<u32>>,
-    /// `links[p]` is the number of the first edge counted under qubit `p` (see
-    /// `link`).
+    /// For each qubit, the number of the first edge counted under it (see the
+    /// link method).
     links: Vec<usize>,
     hops: Vec<u32>,
     swap: Vec<f64>,
@@ -45,7 +45,7 @@ pub struct Device {
 /// one that had made more progress.
 pub(crate) const MEDIAN_GATE: f64 = 1.0 / 3.0;
 
-/// The table built by [`Device::meet_costs`]: one cost for every pair of
+/// The table built by [Device::meet_costs]: one cost for every pair of
 /// physical qubits.
 pub(crate) struct RoutingCost {
     n: usize,
@@ -59,7 +59,7 @@ impl RoutingCost {
 }
 
 impl Device {
-    /// edges are (p, q, error)`, where `error` is the two-qubit gate error
+    /// edges are (p, q, error), where error is the two-qubit gate error
     /// on that connection. Direction does not matter, and if an edge is listed
     /// more than once the lowest error wins. The graph has to be connected.
     pub fn new(n: usize, edges: &[(u32, u32, f64)]) -> Result<Self, Error> {
@@ -123,7 +123,7 @@ impl Device {
     }
 
     /// A copy of this device that ignores the error data, so every edge costs
-    /// 1. Returns `None` if the device is like that already.
+    /// 1. Returns None if the device is like that already.
     pub fn uniform(&self) -> Option<Device> {
         if self.is_uniform() {
             return None;
@@ -132,12 +132,12 @@ impl Device {
         Some(Device::new(self.n, &edges).expect("a connected graph stays connected"))
     }
 
-    /// The cost of running a CX or CZ between `a` and `c` as a BRIDGE through
-    /// `m`.
+    /// The cost of running a CX or CZ between a and c as a BRIDGE through
+    /// m.
     ///
     /// A BRIDGE is four gates, two on each edge. One typical gate is taken off
     /// because the gate being replaced was never charged at full price either
-    /// (see `MEDIAN_GATE`). On a device without error data this comes to
+    /// (see MEDIAN_GATE). On a device without error data this comes to
     /// exactly 1, the same as a SWAP followed by the gate.
     pub fn bridge_cost(&self, a: u32, m: u32, c: u32) -> f64 {
         2.0 * (self.gate_cost(a, m) + self.gate_cost(m, c)) - MEDIAN_GATE
@@ -152,7 +152,7 @@ impl Device {
         self.n
     }
 
-    /// Every edge once, as `(p, q)` with `p < q`.
+    /// Every edge once, as (p, q) with p < q.
     pub fn edges(&self) -> impl Iterator<Item = (u32, u32)> + '_ {
         (0..self.n as u32).flat_map(move |p| {
             self.neighbours(p)
@@ -166,7 +166,7 @@ impl Device {
         &self.neighbours[p as usize]
     }
 
-    /// A small index for the edge between `p` and `q`, for arrays with one
+    /// A small index for the edge between p and q, for arrays with one
     /// entry per edge. Panics if the two are not connected.
     pub(crate) fn link(&self, p: u32, q: u32) -> usize {
         let (low, high) = (p.min(q), p.max(q));
@@ -190,8 +190,8 @@ impl Device {
         self.swap_cost(p, q) / 3.0
     }
 
-    /// How far apart two qubits really are, for a unit of `gates` two-qubit
-    /// gates.
+    /// How far apart two qubits really are, for a unit with the given number
+    /// of two-qubit gates.
     ///
     /// Counting hops is not good enough on a noisy device. What we want is the
     /// cheapest way to move both qubits onto the two ends of some edge and run
@@ -209,10 +209,10 @@ impl Device {
             |a: usize, b: usize| f64::from(gates) * (self.swap[a * n + b] / 3.0 - MEDIAN_GATE);
         let mut cost = vec![0.0; n * n];
         for p in 0..n {
-            // Fix where the first qubit starts, `p`. For every qubit `b`, find
-            // the cheapest way to bring the first qubit next to `b` and run the
+            // Fix where the first qubit starts, p. For every qubit b, find
+            // the cheapest way to bring the first qubit next to b and run the
             // gates on that edge. One Dijkstra from those values then gives the
-            // cost for the second qubit to reach the best such `b`.
+            // cost for the second qubit to reach the best such b.
             let start = (0..n)
                 .map(|b| {
                     let via = |&a: &u32| self.path[p * n + a as usize] + excess(a as usize, b);
@@ -234,7 +234,7 @@ impl Device {
         RoutingCost { n, cost }
     }
 
-    /// Up to `limit` of the paths from `p` to `q` with the fewest hops. They
+    /// Up to limit of the paths from p to q with the fewest hops. They
     /// come in a fixed order (lower qubit numbers first), so the result is
     /// reproducible.
     pub fn shortest_paths(&self, p: u32, q: u32, limit: usize) -> Vec<Vec<u32>> {
@@ -279,10 +279,10 @@ fn bfs(neighbours: &[Vec<u32>], source: usize, hops: &mut [u32]) {
     }
 }
 
-/// Dijkstra over SWAP costs. `start[p]` is the cost qubit `p` begins with, or
-/// infinity if `p` is not a starting point.
+/// Dijkstra over SWAP costs. start gives the cost each qubit begins with, or
+/// infinity if the qubit is not a starting point.
 fn dijkstra(neighbours: &[Vec<u32>], swap: &[f64], start: Vec<f64>) -> Vec<f64> {
-    /// `f64` has no total order, so the heap needs this wrapper.
+    /// f64 has no total order, so the heap needs this wrapper.
     #[derive(PartialEq)]
     struct Cost(f64);
     impl Eq for Cost {}

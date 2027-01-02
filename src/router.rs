@@ -20,13 +20,13 @@ use crate::{Circuit, Device, Error};
 pub enum Step {
     Swap(u32, u32),
     Unit(u32),
-    /// A unit run as a BRIDGE through physical qubit `.1` (see
-    /// [`crate::TwoQubitUnit::bridge`]).
+    /// A unit run as a BRIDGE through physical qubit .1 (see
+    /// [crate::TwoQubitUnit::bridge]).
     Bridge(u32, u32),
 }
 
 /// Settings for the search. The defaults go for the lowest SWAP cost and ignore
-/// depth. The paper's runs also set `depth_weight: 0.1`.
+/// depth. The paper's runs also set depth_weight: 0.1.
 #[derive(Debug, Clone)]
 pub struct Config {
     /// How many branches the beam keeps after each round.
@@ -41,7 +41,7 @@ pub struct Config {
     pub head: usize,
     /// How far the window reaches beyond the head, as a fraction of the
     /// circuit's units (never fewer than 20 or more than 200). The i-th of
-    /// these units is weighted `lookahead_weight * lookahead_decay^i`, so units
+    /// these units is weighted lookahead_weight * lookahead_decay^i, so units
     /// further ahead matter less.
     pub lookahead_share: f64,
     pub lookahead_weight: f64,
@@ -55,7 +55,7 @@ pub struct Config {
     /// together.
     pub max_paths: usize,
     /// How many times to route. The first attempt under each pricing (see
-    /// [`attempts`]) is deterministic. The rest add a little random noise to
+    /// [attempts]) is deterministic. The rest add a little random noise to
     /// the scores of the moves, so that they try different choices.
     pub trials: usize,
     /// The most the noise can add to a move's score, in SWAPs.
@@ -67,7 +67,7 @@ pub struct Config {
     /// How many refined layouts get a routing with the full beam before one is
     /// picked.
     pub layout_finalists: usize,
-    /// How many levels of cutting in half to try (see [`halved`]). 0 always
+    /// How many levels of cutting in half to try (see [halved]). 0 always
     /// routes the circuit in one piece.
     pub splits: usize,
     /// A branch may never repeat the SWAP it just made, since that would only
@@ -116,7 +116,7 @@ pub struct Routing {
     /// Two-qubit depth with a SWAP counted as three layers.
     pub depth: f64,
     /// The number being minimised: the cost of the SWAPs, plus how much worse
-    /// than typical the edges used by the gates are, plus `depth_weight` times
+    /// than typical the edges used by the gates are, plus depth_weight times
     /// the depth. With the default settings on a device without error data,
     /// this is the number of SWAPs and BRIDGEs.
     pub objective: f64,
@@ -138,11 +138,11 @@ impl Routing {
     }
 }
 
-/// Routes `circuit`, starting with logical qubit `i` on physical qubit
-/// `layout[i]`.
+/// Routes circuit, starting from layout, which gives the physical qubit of
+/// each logical qubit.
 ///
-/// Normally the answer is the best of the [`attempts`]. The circuit is also
-/// routed in two halves ([`halved`]), and that version wins if it is clearly
+/// Normally the answer is the best of the [attempts]. The circuit is also
+/// routed in two halves ([halved]), and that version wins if it is clearly
 /// cheaper, or cheaper and no deeper. The caution about depth is there because
 /// the halves are searched separately, so the second cannot tuck its gates into
 /// the idle time the first left behind.
@@ -163,7 +163,7 @@ pub fn route(
     })
 }
 
-/// Runs all `config.trials` attempts and returns them best first.
+/// Runs all config.trials attempts and returns them best first.
 ///
 /// On a device with error data, every second attempt searches as if all edges
 /// were equally good, and is then priced on the real device like the others.
@@ -226,13 +226,13 @@ pub fn fresh_on_uniform(config: &Config) -> Vec<usize> {
 }
 
 /// Divide and conquer. Cuts the circuit in two and routes each half with
-/// [`route`], the second half starting from wherever the first left the qubits.
-/// Each half may be cut again, up to `config.splits` levels deep.
+/// [route], the second half starting from wherever the first left the qubits.
+/// Each half may be cut again, up to config.splits levels deep.
 ///
 /// One search over a long circuit commits early to moves that have to suit all
 /// of it. A fresh search for each half is often cheaper.
 ///
-/// Returns `None` when cutting is turned off or there is only one unit.
+/// Returns None when cutting is turned off or there is only one unit.
 pub fn halved(
     device: &Device,
     circuit: &Circuit,
@@ -279,13 +279,13 @@ pub type Refined = (Vec<u32>, Routing);
 /// one you began with. A few rounds of this improve a layout. These passes use
 /// a single greedy branch, so they are quick.
 ///
-/// Each entry of `searches` is one independent search with its own starting
-/// layouts. To those we add a greedy placement of our own (see `place`). If
-/// `anchor` pins some logical qubits to physical ones (`None` leaves a qubit
+/// Each entry of searches is one independent search with its own starting
+/// layouts. To those we add a greedy placement of our own (see place). If
+/// anchor pins some logical qubits to physical ones (None leaves a qubit
 /// free), we add a second placement built around the pins. Every second start
 /// has ties between SWAPs broken at random, as the noisy routing attempts do.
 ///
-/// The quick passes are only a rough guide. So the `layout_finalists` most
+/// The quick passes are only a rough guide. So the layout_finalists most
 /// promising layouts are then routed with the full beam, and so are the
 /// placements exactly as they were built, in case the quick passes misjudged
 /// them.
@@ -400,7 +400,7 @@ pub fn refine_layout(
     Ok(found.collect())
 }
 
-/// Runs `work` once for every distinct item, in parallel, and returns the
+/// Runs work once for every distinct item, in parallel, and returns the
 /// results by item.
 fn each_once<K, V>(items: impl Iterator<Item = K>, work: impl Fn(&K) -> V + Sync) -> HashMap<K, V>
 where
@@ -413,7 +413,7 @@ where
     distinct.into_iter().zip(made).collect()
 }
 
-/// Builds a layout one qubit at a time, keeping any qubits `anchor` pins.
+/// Builds a layout one qubit at a time, keeping any qubits anchor pins.
 ///
 /// The next qubit to place is the one with the most gates to qubits already
 /// placed (on a tie, the one that appears earliest in the circuit). It goes on
@@ -482,7 +482,7 @@ fn place(device: &Device, circuit: &Circuit, anchor: &[Option<u32>]) -> Vec<u32>
     layout
 }
 
-/// Replays `steps` on `device` and returns their cost and depth, counted the
+/// Replays steps on device and returns their cost and depth, counted the
 /// same way the search counts them. We need this because a routing found under
 /// one set of prices is judged under another, and because two routed halves
 /// have to be costed as one circuit.
@@ -563,7 +563,7 @@ fn check(device: &Device, circuit: &Circuit, layout: &[u32]) -> Result<(), Error
     check_partial(device, circuit, layout)
 }
 
-/// Like [`check`], but qubits may be left unplaced (`EMPTY`).
+/// Like [check], but qubits may be left unplaced (EMPTY).
 fn check_partial(device: &Device, circuit: &Circuit, layout: &[u32]) -> Result<(), Error> {
     if layout.len() != circuit.num_qubits {
         return Err(Error(format!(
@@ -609,7 +609,7 @@ mod tests {
         Device::new((side * side) as usize, &edges).unwrap()
     }
 
-    /// One single-gate unit per pair. With `wire_order`, each unit depends on
+    /// One single-gate unit per pair. With wire_order, each unit depends on
     /// the previous unit on either of its qubits. Without it nothing depends on
     /// anything, as if all the gates commuted.
     fn circuit(n: usize, pairs: &[[u32; 2]], wire_order: bool) -> Circuit {
@@ -717,7 +717,7 @@ mod tests {
 
     #[test]
     fn a_uniform_device_adds_only_fresh_attempts() {
-        // `fresh_on_uniform` says which attempts on the error-free copy are
+        // fresh_on_uniform says which attempts on the error-free copy are
         // new. Check it both ways: every attempt it leaves out matches one the
         // noisy device makes, step for step, and every attempt it keeps does
         // not.
@@ -739,7 +739,7 @@ mod tests {
 
     #[test]
     fn halves_route_the_whole_circuit_and_never_cost_swaps() {
-        // Cutting must still give a complete, valid routing, and `route` should
+        // Cutting must still give a complete, valid routing, and route should
         // keep the cut only when it is cheaper than one search over the whole
         // circuit.
         let (device, layout) = (grid(5), shuffled(25, 1));

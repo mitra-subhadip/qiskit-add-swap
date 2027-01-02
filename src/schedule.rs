@@ -8,8 +8,8 @@ pub enum Emit {
     Swap(u32, u32),
     /// An operation of the original circuit, by index.
     Op(u32),
-    /// Operation `.0` belongs to a unit that runs as a BRIDGE through physical
-    /// qubit `.1`. Only the two-qubit gate needs expanding. A single-qubit
+    /// Operation .0 belongs to a unit that runs as a BRIDGE through physical
+    /// qubit .1. Only the two-qubit gate needs expanding. A single-qubit
     /// operation tagged this way runs as it is.
     Bridge(u32, u32),
 }
