@@ -83,23 +83,23 @@ pub fn schedule(circuit: &Circuit, steps: &[Step]) -> Vec<Emit> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Unit;
+    use crate::TwoQubitUnit;
 
     #[test]
     fn operations_are_placed_just_before_the_units_that_need_them() {
         // 0: CZ(0,1)  1: H(1)  2: CZ(1,2)  3: X(0)  4: CZ(0,2)  5: measure(1)
         let units = vec![
-            Unit {
+            TwoQubitUnit {
                 qubits: [0, 1],
                 gates: 1,
                 bridge: false,
             },
-            Unit {
+            TwoQubitUnit {
                 qubits: [1, 2],
                 gates: 1,
                 bridge: false,
             },
-            Unit {
+            TwoQubitUnit {
                 qubits: [0, 2],
                 gates: 1,
                 bridge: false,

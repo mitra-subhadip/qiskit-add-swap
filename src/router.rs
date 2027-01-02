@@ -21,7 +21,7 @@ pub enum Step {
     Swap(u32, u32),
     Unit(u32),
     /// A unit run as a BRIDGE through physical qubit `.1` (see
-    /// [`crate::Unit::bridge`]).
+    /// [`crate::TwoQubitUnit::bridge`]).
     Bridge(u32, u32),
 }
 
@@ -586,7 +586,7 @@ fn check_partial(device: &Device, circuit: &Circuit, layout: &[u32]) -> Result<(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Unit;
+    use crate::TwoQubitUnit;
 
     fn line(n: u32) -> Device {
         let edges: Vec<_> = (0..n - 1).map(|p| (p, p + 1, 0.0)).collect();
@@ -630,7 +630,7 @@ mod tests {
         }
         let units = pairs
             .iter()
-            .map(|&qubits| Unit {
+            .map(|&qubits| TwoQubitUnit {
                 qubits,
                 gates: 1,
                 bridge: false,

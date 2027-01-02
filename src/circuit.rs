@@ -9,7 +9,7 @@ use crate::Error;
 /// pair of qubits. Once the pair is adjacent the whole run executes in one go,
 /// along with any single-qubit gates caught between them.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Unit {
+pub struct TwoQubitUnit {
     pub qubits: [u32; 2],
     /// How many two-qubit gates the unit has, which is also how many layers it
     /// takes.
@@ -28,7 +28,7 @@ pub struct Unit {
 /// all the search has to think about.
 pub struct Circuit {
     pub(crate) num_qubits: usize,
-    pub(crate) units: Vec<Unit>,
+    pub(crate) units: Vec<TwoQubitUnit>,
     pub(crate) op_preds: Vec<Vec<u32>>,
     pub(crate) op_unit: Vec<Option<u32>>,
     /// For each unit, the units that must run before it. A dependency that
@@ -48,7 +48,7 @@ impl Circuit {
     /// freedom to reorder.
     pub fn new(
         num_qubits: usize,
-        units: Vec<Unit>,
+        units: Vec<TwoQubitUnit>,
         op_preds: Vec<Vec<u32>>,
         op_unit: Vec<Option<u32>>,
     ) -> Result<Self, Error> {
@@ -110,7 +110,7 @@ impl Circuit {
         })
     }
 
-    pub fn units(&self) -> &[Unit] {
+    pub fn units(&self) -> &[TwoQubitUnit] {
         &self.units
     }
 
@@ -185,17 +185,17 @@ mod tests {
     /// CZ(0,1) CZ(0,1), then SX(1) and CZ(1,2), and CZ(0,3).
     fn example() -> Circuit {
         let units = vec![
-            Unit {
+            TwoQubitUnit {
                 qubits: [0, 1],
                 gates: 2,
                 bridge: false,
             },
-            Unit {
+            TwoQubitUnit {
                 qubits: [1, 2],
                 gates: 1,
                 bridge: false,
             },
-            Unit {
+            TwoQubitUnit {
                 qubits: [0, 3],
                 gates: 1,
                 bridge: false,
@@ -215,7 +215,7 @@ mod tests {
 
     #[test]
     fn rejects_dependencies_on_later_operations() {
-        let units = vec![Unit {
+        let units = vec![TwoQubitUnit {
             qubits: [0, 1],
             gates: 1,
             bridge: false,

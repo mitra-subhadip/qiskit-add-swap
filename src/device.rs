@@ -47,19 +47,19 @@ pub(crate) const MEDIAN_GATE: f64 = 1.0 / 3.0;
 
 /// The table built by [`Device::meet_costs`]: one cost for every pair of
 /// physical qubits.
-pub(crate) struct MeetCosts {
+pub(crate) struct RoutingCost {
     n: usize,
     cost: Vec<f64>,
 }
 
-impl MeetCosts {
+impl RoutingCost {
     pub(crate) fn get(&self, p: u32, q: u32) -> f64 {
         self.cost[p as usize * self.n + q as usize]
     }
 }
 
 impl Device {
-    /// `edges` are `(p, q, error)`, where `error` is the two-qubit gate error
+    /// edges are (p, q, error)`, where `error` is the two-qubit gate error
     /// on that connection. Direction does not matter, and if an edge is listed
     /// more than once the lowest error wins. The graph has to be connected.
     pub fn new(n: usize, edges: &[(u32, u32, f64)]) -> Result<Self, Error> {
@@ -203,7 +203,7 @@ impl Device {
     /// Qubits that are already neighbours are priced where they stand, even if
     /// a better edge is nearby, because the search runs a unit the moment its
     /// qubits touch.
-    pub(crate) fn meet_costs(&self, gates: u32) -> MeetCosts {
+    pub(crate) fn meet_costs(&self, gates: u32) -> RoutingCost {
         let n = self.n;
         let excess =
             |a: usize, b: usize| f64::from(gates) * (self.swap[a * n + b] / 3.0 - MEDIAN_GATE);
@@ -231,7 +231,7 @@ impl Device {
                 };
             }
         }
-        MeetCosts { n, cost }
+        RoutingCost { n, cost }
     }
 
     /// Up to `limit` of the paths from `p` to `q` with the fewest hops. They

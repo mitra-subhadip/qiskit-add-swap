@@ -62,7 +62,7 @@ mod _core {
         ) -> PyResult<Self> {
             let units = units
                 .into_iter()
-                .map(|(a, b, gates, bridge)| crate::Unit {
+                .map(|(a, b, gates, bridge)| crate::TwoQubitUnit {
                     qubits: [a, b],
                     gates,
                     bridge,

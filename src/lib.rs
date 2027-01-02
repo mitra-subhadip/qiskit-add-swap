@@ -1,9 +1,8 @@
-//! A SWAP router for quantum circuits, built around a beam search.
+//! A SWAP router for quantum circuits.
 //!
-//! The pieces, in the order you would use them: a [`Device`] describes the
-//! hardware, a [`Circuit`] describes what has to run and in what order,
-//! [`route`] decides where the SWAPs go, and [`schedule()`] turns that answer
-//! back into a full list of the original operations.
+//! The pieces, in the order you would use them: a [`Device`] describes the QPU coupling graph,
+//! [`Circuit`] is the Quantum circuit DAG, [`route`] decides where the SWAPs go, and
+//! [`schedule()`] turns that answer back into a full list of the original operations.
 
 mod circuit;
 mod device;
@@ -13,7 +12,7 @@ mod router;
 mod schedule;
 mod search;
 
-pub use circuit::{Circuit, Unit};
+pub use circuit::{Circuit, TwoQubitUnit};
 pub use device::Device;
 pub use router::{
     Config, Refined, Routing, Step, attempts, attempts_in, fresh_on_uniform, halved, refine_layout,
@@ -21,7 +20,7 @@ pub use router::{
 };
 pub use schedule::{Emit, schedule};
 
-/// The input was not something we can route. The message says what was wrong.
+/// Error for incorrect input circuits which can be routed.
 #[derive(Debug)]
 pub struct Error(pub String);
 

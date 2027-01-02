@@ -21,7 +21,7 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use crate::device::{MEDIAN_GATE, MeetCosts};
+use crate::device::{MEDIAN_GATE, RoutingCost};
 use crate::router::{Config, Step};
 use crate::{Circuit, Device};
 
@@ -101,7 +101,7 @@ pub(crate) struct Pass<'a> {
     /// One distance table per unit size that occurs in the circuit, and which
     /// table each position uses. The size matters because the more gates a unit
     /// has, the more a good final edge is worth.
-    meet: Vec<MeetCosts>,
+    meet: Vec<RoutingCost>,
     meet_of: Vec<usize>,
     /// What [`Pass::starts`] works from. For each of a unit's two qubits: the
     /// previous unit on that qubit and the partner it met there, but only if
