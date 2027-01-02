@@ -1,9 +1,10 @@
 # qiskit-add-swap
 
+[![PyPI](https://img.shields.io/badge/PyPI-v0.1.0-blue)](https://pypi.org/project/qiskit-add-swap/)
 ![Python Version](https://img.shields.io/badge/python-3.11+-blue)
 ![Rust Version](https://img.shields.io/badge/rust-1.85+-orange)
-[![arXiv](https://img.shields.io/badge/arXiv-2612.49906-b31b1b.svg)](https://arxiv.org/abs/2612.49906)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.49906-b31b1b.svg)](https://arxiv.org/abs/2612.49906)
 
 `qiskit-add-swap` is a Qiskit plugin for SWAP router and layout search, written in Rust with a Python binding. Compared to other routers, it takes into account physical coupler error on a QPU, which gate (or blocks of gates) commute and recursively solving the qubit-routing problem.
 
@@ -19,30 +20,25 @@ The package offers three transpiler passes, which also plug into Qiskit's preset
 
 ## Quick start
 
-To install the package from source, use
+To install the package
 
 ```bash
-pip install git+https://github.com/mitra-subhadip/qiskit-add-swap
+pip install qiskit-add-swap
 ```
 
-The core is compiled when the package is installed, so this needs a [Rust toolchain](https://rustup.rs) (1.85 or later) for now.
+No import of qiskit_add_swap is needed in your python file as installing the package registers the "add_swap" stages for the Qiskit's transpiler.
 
 ```python
 from qiskit import QuantumCircuit, transpile
 from qiskit.providers.fake_provider import GenericBackendV2
 from qiskit.transpiler import CouplingMap
 
-# A 5x5 grid device.
+circuit = QuantumCircuit(12)
+# Add gates to your quantum circuit
+
+# A 5x5 QPU device for simulation example.
 backend = GenericBackendV2(25, coupling_map=CouplingMap.from_grid(5, 5), seed=0)
 
-# A layer of ZZ rotations between every pair of 12 qubits, as in QAOA.
-circuit = QuantumCircuit(12)
-for i in range(12):
-    for j in range(i + 1, 12):
-        circuit.rzz(0.1, i, j)
-
-# No import of qiskit_add_swap is needed
-# As installing the package registers the "add_swap" stages for the Qiskit's transpiler.
 routed = transpile(
     circuit,
     backend,
@@ -53,13 +49,15 @@ routed = transpile(
 print(routed.count_ops())
 ```
 
-This simple example compiles a fully connected layer of rotations for a grid, on which most of its pairs of qubits are not neighbours. You can compare it with Qiskit's default layout and routing, SABRE.
+This simple example compiles a your quantum circuit for a grid. You can compare it with Qiskit's default layout and routing, SABRE.
 
 ```python
 sabre = transpile(circuit, backend, seed_transpiler=0)
 
 print(routed.count_ops()["cx"], sabre.count_ops()["cx"])
 ```
+
+## Adding it as a Pass Manager
 
 The passes can also be used on their own in a pass manager.
 
@@ -85,7 +83,7 @@ The plugins fit Qiskit's preset pass managers like its default stages.
 The list of existing issues can be found [here](https://github.com/mitra-subhadip/qiskit-add-swap/issues). If you do not find a related issue, please open a new [Issue](https://github.com/mitra-subhadip/qiskit-add-swap/issues/new) on GitHub. Questions and suggestions for new features or improvements are welcome there too.
 
 ## Contributing
-Currently we do not accept PR contributions to `qiskit-add-swap`.
+Currently we do not accept community PR contributions to `qiskit-add-swap`.
 
 ## Citing qiskit-add-swap
 If you use `qiskit-add-swap` in your research, please cite our paper, [Look before you SWAP](https://arxiv.org/abs/2612.49906).

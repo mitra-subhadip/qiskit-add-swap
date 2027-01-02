@@ -1,5 +1,5 @@
 # Changelog
 
-## 0.1.0.beta (unreleased)
+## 0.1.0 (unreleased)
 
 First public beta release.
