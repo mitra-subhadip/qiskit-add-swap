@@ -16,7 +16,7 @@ The package offers three transpiler passes, which also plug into Qiskit's preset
 
 ## Benchmarks
 
-![SWAP count and estimated error of SABRE, TKET and MQT QMAP relative to this package, on five suites of circuits](docs/benchmarks.png)
+![SWAP count and estimated error of SABRE, TKET and MQT QMAP relative to this package, on five suites of circuits](https://raw.githubusercontent.com/mitra-subhadip/qiskit-add-swap/main/docs/benchmarks.png)
 
 ## Quick start
 
@@ -26,7 +26,7 @@ To install the package
 pip install qiskit-add-swap
 ```
 
-No import of qiskit_add_swap is needed in your python file as installing the package registers the "add_swap" stages for the Qiskit's transpiler.
+Importing `qiskit_add_swap` is not required as installing the package automatically registers the "add_swap" stages for the Qiskit's transpiler.
 
 ```python
 from qiskit import QuantumCircuit, transpile
